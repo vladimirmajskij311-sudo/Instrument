@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мини-инструменты — калькуляторы, конвертер и курс валют онлайн</title>
+<meta name="description" content="Бесплатные онлайн-инструменты: средний балл, счётчик символов, генератор паролей, конвертер величин, курс валют ЦБ РФ, проценты.">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1e2433;--muted:#6b7280;--p1:#6366f1;--p2:#8b5cf6;--soft:#eef0ff;--border:#e5e7eb;--shadow:0 10px 30px rgba(99,102,241,.12)}
+[data-theme=dark]{--bg:#0f1220;--card:#181c2f;--text:#e8eaf6;--muted:#9aa3c0;--soft:#232848;--border:#2b3156;--shadow:0 10px 30px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);transition:background .3s,color .3s}
+header{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;padding:40px 16px 70px;text-align:center;position:relative}
+header h1{margin:0 0 8px;font-size:clamp(26px,5vw,38px)}
+header p{margin:0;opacity:.9}
+#theme{position:absolute;top:14px;right:14px;border:0;background:#ffffff33;color:#fff;width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer}
+nav{display:flex;gap:8px;overflow-x:auto;padding:6px;margin:-34px auto 0;max-width:820px;background:var(--card);border-radius:16px;box-shadow:var(--shadow);position:relative;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:1 0 auto;border:0;background:transparent;color:var(--muted);padding:11px 14px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap;transition:.2s}
+nav button:hover{background:var(--soft);color:var(--p1)}
+nav button.active{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff}
+main{max-width:820px;margin:22px auto;padding:0 12px}
+.tool{display:none;background:var(--card);border-radius:18px;padding:24px;box-shadow:var(--shadow);animation:fade .3s}
+.tool.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{margin:0 0 6px;font-size:22px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 16px}
+label{font-size:14px;color:var(--muted);font-weight:600}
+input,select,textarea{width:100%;padding:12px 14px;margin:6px 0 14px;border:1.5px solid var(--border);border-radius:12px;font-size:16px;background:var(--bg);color:var(--text);outline:none;transition:.2s;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--p1);box-shadow:0 0 0 3px #6366f133}
+input[type=checkbox]{width:auto;margin:0 8px 0 0;accent-color:var(--p1)}
+input[type=range]{padding:0;accent-color:var(--p1)}
+.go{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:0;padding:12px 22px;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;transition:.2s}
+.go:hover{transform:translateY(-1px);box-shadow:0 6px 16px #6366f155}
+.result{margin-top:16px;padding:16px;background:var(--soft);border-radius:12px;font-size:19px;font-weight:700;color:var(--p1);word-break:break-word;display:none;position:relative}
+.result.show{display:block}
+.copy{position:absolute;top:8px;right:8px;border:0;background:var(--card);color:var(--muted);border-radius:8px;padding:5px 9px;font-size:12px;cursor:pointer}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.row .sw{flex:0 0 auto;background:var(--soft);color:var(--p1);border:0;border-radius:12px;width:46px;height:46px;font-size:20px;cursor:pointer;margin-bottom:8px}
+.how{margin-top:20px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:14px;line-height:1.5}
+table{width:100%;margin-top:18px;border-collapse:collapse;font-size:14px}
+td{padding:9px 6px;border-bottom:1px solid var(--border)}
+td:last-child{text-align:right;font-weight:600}
+footer{text-align:center;color:var(--muted);padding:26px;font-size:14px}
+@media(max-width:520px){.tool{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+<button id="theme" onclick="toggleTheme()" title="Тёмная тема">🌙</button>
+<h1>🧮 Мини-инструменты</h1>
+<p>Быстрые калькуляторы и конвертеры — бесплатно и без регистрации</p>
+</header>
+<nav id="nav"></nav>
+<main>
+
+<section class="tool" id="gpa">
+<h2>🎓 Средний балл</h2>
+<p class="hint">Введите оценки через пробел или запятую</p>
+<input id="gpaIn" placeholder="Например: 5 4 4 5 3" oninput="calcGpa()">
+<div class="result" id="gpaOut"></div>
+<div class="how">Калькулятор складывает все оценки и делит сумму на их количество. Подходит для школы и колледжа.</div>
+</section>
+
+<section class="tool" id="chars">
+<h2>🔤 Счётчик символов</h2>
+<p class="hint">Вставьте текст — подсчёт идёт сразу</p>
+<textarea id="txt" rows="7" placeholder="Вставьте текст..." oninput="countChars()"></textarea>
+<div class="result show" id="charOut">Символов: 0</div>
+<div class="how">Показывает количество символов с пробелами и без них, а также слов. Удобно для сочинений и постов.</div>
+</section>
+
+<section class="tool" id="pass">
+<h2>🔐 Генератор паролей</h2>
+<p class="hint">Пароль создаётся прямо в вашем браузере и никуда не отправляется</p>
+<label>Длина: <b id="lenV">12</b></label>
+<input type="range" id="len" min="6" max="32" value="12" oninput="lenV.textContent=this.value">
+<label><input type="checkbox" id="digits" checked>Цифры</label><br><br>
+<label><input type="checkbox" id="symbols">Символы</label><br><br>
+<button class="go" onclick="genPass()">Создать пароль</button>
+<div class="result" id="passOut"></div>
+<div class="how">Чем длиннее пароль и чем больше в нём разных символов, тем сложнее его подобрать. Для разных сайтов используйте разные пароли.</div>
+</section>
+
+<section class="tool" id="conv">
+<h2>📏 Конвертер величин</h2>
+<p class="hint">Длина, масса, площадь, объём, время, скорость, данные, энергия и температура</p>
+<select id="cat" onchange="fillUnits()"></select>
+<input id="cv" type="number" step="any" placeholder="Введите число" oninput="convert()">
+<div class="row">
+<select id="from" onchange="convert()"></select>
+<button class="sw" onclick="swapUnits()" title="Поменять местами">⇄</button>
+<select id="to" onchange="convert()"></select>
+</div>
+<div class="result" id="cvOut"></div>
+<div class="how">Выберите категорию, введите число и укажите единицы «из» и «в». В данных 1 КБ равен 1024 байтам.</div>
+</section>
+
+<section class="tool" id="fx">
+<h2>💱 Курс валют</h2>
+<p id="fxInfo" class="hint">Загрузка курсов ЦБ РФ…</p>
+<input id="fxAmt" type="number" step="any" value="100" oninput="fxConvert()">
+<div class="row">
+<select id="fxFrom" onchange="fxConvert()"></select>
+<button class="sw" onclick="fxSwap()" title="Поменять местами">⇄</button>
+<select id="fxTo" onchange="fxConvert()"></select>
+</div>
+<div class="result" id="fxOut"></div>
+<table id="fxTable"></table>
+<div class="how">Используются официальные курсы Банка России. В банках и обменниках курс отличается.</div>
+</section>
+
+<section class="tool" id="pct">
+<h2>％ Калькулятор процентов</h2>
+<p class="hint">Сколько составляет процент от числа</p>
+<div class="row"><input id="p1" type="number" step="any" placeholder="Процент" oninput="calcPct()"><input id="p2" type="number" step="any" placeholder="От числа" oninput="calcPct()"></div>
+<div class="result" id="pctOut"></div>
+<div class="how">Например, 15% от 2000 — это 300. Подходит для скидок, наценок и налогов.</div>
+</section>
+
+</main>
+<footer>© Мини-инструменты · Бесплатные онлайн-калькуляторы</footer>
+
+<script>
+const tools=[['gpa','🎓 Балл'],['chars','🔤 Символы'],['pass','🔐 Пароли'],['conv','📏 Конвертер'],['fx','💱 Валюты'],['pct','％ Проценты']];
+const nav=document.getElementById('nav');
+tools.forEach(([id,name])=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>show(id);b.dataset.id=id;nav.appendChild(b)});
+function show(id){
+ if(!document.getElementById(id))id='gpa';
+ document.querySelectorAll('.tool').forEach(t=>t.classList.toggle('active',t.id===id));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.id===id));
+ location.hash=id;
+}
+function setResult(el,text){
+ if(!text){el.classList.remove('show');el.textContent='';return}
+ el.textContent=text;el.classList.add('show');
+ const b=document.createElement('button');b.className='copy';b.textContent='Копировать';
+ b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(text);b.textContent='Готово ✓'};
+ el.appendChild(b);
+}
+function toggleTheme(){
+ const d=document.documentElement.dataset.theme==='dark';
+ document.documentElement.dataset.theme=d?'':'dark';
+ theme.textContent=d?'🌙':'☀️';
+ try{localStorage.setItem('theme',d?'light':'dark')}catch(e){}
+}
+try{if(localStorage.getItem('theme')==='dark'){document.documentElement.dataset.theme='dark';theme.textContent='☀️'}}catch(e){}
+
+function calcGpa(){
+ const a=gpaIn.value.split(/[\s,;]+/).map(Number).filter(n=>!isNaN(n)&&n>0);
+ setResult(gpaOut,a.length?'Средний балл: '+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(2):'');
+}
+function countChars(){
+ const t=txt.value,w=t.trim()?t.trim().split(/\s+/).length:0;
+ charOut.textContent=`Символов: ${t.length} · без пробелов: ${t.replace(/\s/g,'').length} · слов: ${w}`;
+}
+function genPass(){
+ let c='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+ if(digits.checked)c+='0123456789';
+ if(symbols.checked)c+='!@#$%^&*()-_=+';
+ const r=crypto.getRandomValues(new Uint32Array(+len.value));
+ setResult(passOut,Array.from(r,n=>c[n%c.length]).join(''));
+}
+const UNITS={
+ 'Длина (база: метр)':{mm:['миллиметры (мм)',0.001],cm:['сантиметры (см)',0.01],m:['метры (м)',1],km:['километры (км)',1000],in:['дюймы',0.0254],ft:['футы',0.3048],yd:['ярды',0.9144],mi:['мили',1609.344]},
+ 'Масса (база: килограмм)':{mg:['миллиграммы (мг)',1e-6],g:['граммы (г)',0.001],kg:['килограммы (кг)',1],c:['центнеры (ц)',100],t:['тонны (т)',1000],oz:['унции',0.028349523125],lb:['фунты',0.45359237]},
+ 'Площадь (база: м²)':{mm2:['мм²',1e-6],cm2:['см²',1e-4],m2:['м²',1],a:['сотки (ар)',100],ha:['гектары (га)',10000],km2:['км²',1e6]},
+ 'Объём (база: литр)':{ml:['миллилитры (мл)',0.001],l:['литры (л)',1],m3:['м³',1000],gal:['галлоны (US)',3.785411784]},
+ 'Время (база: секунда)':{s:['секунды',1],min:['минуты',60],h:['часы',3600],d:['сутки',86400],w:['недели',604800]},
+ 'Скорость (база: м/с)':{ms:['м/с',1],kmh:['км/ч',1/3.6],mph:['мили/ч',0.44704]},
+ 'Данные (база: байт)':{b:['байты',1],kb:['КБ',1024],mb:['МБ',1048576],gb:['ГБ',1073741824],tb:['ТБ',1099511627776]},
+ 'Энергия (база: джоуль)':{J:['джоули (Дж)',1],kJ:['килоджоули (кДж)',1000],MJ:['мегаджоули (МДж)',1e6],cal:['калории (кал)',4.184],kcal:['килокалории (ккал)',4184],Wh:['ватт-часы (Вт·ч)',3600],kWh:['киловатт-часы (кВт·ч)',3.6e6]},
+ 'Температура':{C:['°C'],F:['°F'],K:['K']}
+};
+function toBase(cat,u,v){
+ if(cat==='Температура'){return u==='C'?v:u==='F'?(v-32)*5/9:v-273.15}
+ return v*UNITS[cat][u][1];
+}
+function fromBase(cat,u,v){
+ if(cat==='Температура'){return u==='C'?v:u==='F'?v*9/5+32:v+273.15}
+ return v/UNITS[cat][u][1];
+}
+function convertValue(cat,a,b,v){return fromBase(cat,b,toBase(cat,a,v))}
+function fmt(x){
+ if(x===0)return '0';
+ const ax=Math.abs(x);
+ if(ax>=1e12||ax<1e-6)return x.toExponential(6);
+ return String(parseFloat(x.toPrecision(10)));
+}
+function fillUnits(){
+ const u=UNITS[cat.value],keys=Object.keys(u);
+ from.innerHTML=to.innerHTML=keys.map(k=>`<option value="${k}">${u[k][0]}</option>`).join('');
+ to.selectedIndex=Math.min(1,keys.length-1);
+ convert();
+}
+function swapUnits(){const t=from.value;from.value=to.value;to.value=t;convert()}
+function convert(){
+ const v=parseFloat(cv.value);
+ if(isNaN(v)){setResult(cvOut,'');return}
+ const r=convertValue(cat.value,from.value,to.value,v);
+ const n=UNITS[cat.value];
+ setResult(cvOut,`${fmt(v)} ${n[from.value][0]} = ${fmt(r)} ${n[to.value][0]}`);
+}
+cat.innerHTML=Object.keys(UNITS).map(k=>`<option>${k}</option>`).join('');
+fillUnits();
+
+const FX_SNAPSHOT={date:"2026-09-10",rates:{"USD": [1, 85.4594, "Доллар США"], "EUR": [1, 99.2525, "Евро"], "GBP": [1, 115.8231, "Фунт стерлингов"], "CNY": [1, 12.7373, "Юань"], "JPY": [100, 55.5942, "Иена"], "CHF": [1, 105.5706, "Швейцарский франк"], "KZT": [100, 18.8046, "Тенге"], "BYN": [1, 27.9453, "Белорусский рубль"], "UAH": [10, 19.1415, "Гривна"], "TRY": [10, 17.651, "Турецкая лира"], "AED": [1, 23.2701, "Дирхам ОАЭ"], "GEL": [1, 32.7255, "Лари"], "PLN": [1, 23.0281, "Злотый"], "CZK": [10, 41.0606, "Чешская крона"], "CAD": [1, 61.999, "Канадский доллар"], "AUD": [1, 61.8042, "Австралийский доллар"], "INR": [100, 89.8171, "Индийская рупия"], "KRW": [1000, 63.7234, "Вон"], "UZS": [10000, 72.3422, "Узбекский сум"], "AMD": [100, 23.505, "Армянский драм"]}};
+let FX={RUB:{n:1,v:1,name:"Российский рубль"}};
+function fxLoad(d,date,live){
+ FX={RUB:{n:1,v:1,name:"Российский рубль"}};
+ for(const k in d)FX[k]={n:d[k][0],v:d[k][1],name:d[k][2]};
+ fxFill();
+ fxInfo.textContent=(live?"Курсы ЦБ РФ на ":"Не удалось загрузить свежие курсы. Показаны сохранённые на ")+date.slice(0,10).split("-").reverse().join(".");
+ fxInfo.style.color=live?"":"#d97706";
+}
+function fxRate(c){return FX[c].v/FX[c].n}
+function fxCalc(a,from,to){return a*fxRate(from)/fxRate(to)}
+function fxFill(){
+ const keys=Object.keys(FX),opt=keys.map(k=>`<option value="${k}">${k} — ${FX[k].name}</option>`).join("");
+ const f=fxFrom.value||"USD",t=fxTo.value||"RUB";
+ fxFrom.innerHTML=fxTo.innerHTML=opt;
+ fxFrom.value=FX[f]?f:"USD";fxTo.value=FX[t]?t:"RUB";
+ fxTable.innerHTML=keys.filter(k=>k!=="RUB").map(k=>`<tr><td><b>${k}</b> ${FX[k].name}</td><td>${FX[k].n} = ${fmt(FX[k].v)} ₽</td></tr>`).join("");
+ fxConvert();
+}
+function fxConvert(){
+ const a=parseFloat(fxAmt.value);
+ if(isNaN(a)||!FX[fxFrom.value]||!FX[fxTo.value]){setResult(fxOut,'');return}
+ setResult(fxOut,`${fmt(a)} ${fxFrom.value} = ${fmt(Math.round(fxCalc(a,fxFrom.value,fxTo.value)*10000)/10000)} ${fxTo.value}`);
+}
+function fxSwap(){const t=fxFrom.value;fxFrom.value=fxTo.value;fxTo.value=t;fxConvert()}
+function fxInit(){
+ fxLoad(FX_SNAPSHOT.rates,FX_SNAPSHOT.date,false);
+ fetch("https://www.cbr-xml-daily.ru/daily_json.js").then(r=>r.json()).then(j=>{
+  const d={};
+  for(const k in j.Valute){const x=j.Valute[k];d[k]=[x.Nominal,x.Value,x.Name]}
+  fxLoad(d,j.Date,true);
+ }).catch(()=>{});
+}
+fxInit();
+function calcPct(){
+ const a=parseFloat(p1.value),b=parseFloat(p2.value);
+ setResult(pctOut,(isNaN(a)||isNaN(b))?'':`${fmt(a)}% от ${fmt(b)} = ${fmt(a*b/100)}`);
+}
+show(location.hash.slice(1)||'gpa');
+</script>
+</body>
+</html>
